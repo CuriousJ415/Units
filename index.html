@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Counter - Work Shift Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Unit Counter</h1>
+            <p>Calculate your monthly work units based on shifts and FTE</p>
+        </header>
+
+        <!-- Month/Year Selector -->
+        <div class="date-selector">
+            <label for="month">Month:</label>
+            <select id="month">
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+            </select>
+            
+            <label for="year">Year:</label>
+            <input type="number" id="year" value="2024" min="2020" max="2030">
+            
+            <button id="calculateWeekdays">Calculate Weekdays</button>
+        </div>
+
+        <!-- Weekday Information -->
+        <div class="weekday-info">
+            <p><strong>Weekdays in selected month:</strong> <span id="weekdayCount">-</span></p>
+            <p><strong>Units needed for full-time (10/10 FTE):</strong> <span id="fullTimeUnits">-</span></p>
+        </div>
+
+        <!-- Main Calculator -->
+        <div class="calculator">
+            <div class="shifts-section">
+                <h2>Regular Shifts</h2>
+                
+                <!-- 6am Shift -->
+                <div class="shift-row">
+                    <div class="shift-info">
+                        <span class="shift-label">6am</span>
+                        <span class="shift-units">(2.25 units)</span>
+                    </div>
+                    <div class="counter">
+                        <button class="counter-btn" onclick="decrementShift('shift6am')">-</button>
+                        <input type="number" id="shift6am" value="0" min="0" class="shift-input">
+                        <button class="counter-btn" onclick="incrementShift('shift6am')">+</button>
+                    </div>
+                </div>
+                
+                <!-- 7:30am Shift -->
+                <div class="shift-row">
+                    <div class="shift-info">
+                        <span class="shift-label">7:30am</span>
+                        <span class="shift-units">(2.5 units)</span>
+                    </div>
+                    <div class="counter">
+                        <button class="counter-btn" onclick="decrementShift('shift730am')">-</button>
+                        <input type="number" id="shift730am" value="0" min="0" class="shift-input">
+                        <button class="counter-btn" onclick="incrementShift('shift730am')">+</button>
+                    </div>
+                </div>
+                
+                <!-- 10am Shift -->
+                <div class="shift-row">
+                    <div class="shift-info">
+                        <span class="shift-label">10am</span>
+                        <span class="shift-units">(3.38 units)</span>
+                    </div>
+                    <div class="counter">
+                        <button class="counter-btn" onclick="decrementShift('shift10am')">-</button>
+                        <input type="number" id="shift10am" value="0" min="0" class="shift-input">
+                        <button class="counter-btn" onclick="incrementShift('shift10am')">+</button>
+                    </div>
+                </div>
+                
+                <!-- Front Shift -->
+                <div class="shift-row">
+                    <div class="shift-info">
+                        <span class="shift-label">Front</span>
+                        <span class="shift-units">(2.38 units)</span>
+                    </div>
+                    <div class="counter">
+                        <button class="counter-btn" onclick="decrementShift('shiftFront')">-</button>
+                        <input type="number" id="shiftFront" value="0" min="0" class="shift-input">
+                        <button class="counter-btn" onclick="incrementShift('shiftFront')">+</button>
+                    </div>
+                </div>
+                
+                <!-- 1pm Shift -->
+                <div class="shift-row">
+                    <div class="shift-info">
+                        <span class="shift-label">1pm</span>
+                        <span class="shift-units">(2.88 units)</span>
+                    </div>
+                    <div class="counter">
+                        <button class="counter-btn" onclick="decrementShift('shift1pm')">-</button>
+                        <input type="number" id="shift1pm" value="0" min="0" class="shift-input">
+                        <button class="counter-btn" onclick="incrementShift('shift1pm')">+</button>
+                    </div>
+                </div>
+                
+                <!-- 4:30pm Shift -->
+                <div class="shift-row">
+                    <div class="shift-info">
+                        <span class="shift-label">4:30pm</span>
+                        <span class="shift-units">(2.25 units)</span>
+                    </div>
+                    <div class="counter">
+                        <button class="counter-btn" onclick="decrementShift('shift430pm')">-</button>
+                        <input type="number" id="shift430pm" value="0" min="0" class="shift-input">
+                        <button class="counter-btn" onclick="incrementShift('shift430pm')">+</button>
+                    </div>
+                </div>
+                
+                <!-- 9pm Shift -->
+                <div class="shift-row">
+                    <div class="shift-info">
+                        <span class="shift-label">9pm</span>
+                        <span class="shift-units">(2.25 units)</span>
+                    </div>
+                    <div class="counter">
+                        <button class="counter-btn" onclick="decrementShift('shift9pm')">-</button>
+                        <input type="number" id="shift9pm" value="0" min="0" class="shift-input">
+                        <button class="counter-btn" onclick="incrementShift('shift9pm')">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Units Section -->
+            <div class="additional-units">
+                <h2>Additional Units</h2>
+                <p>Enter partial shifts, AD, SE, PHP, EL, VAC units directly:</p>
+                <div class="input-group">
+                    <label for="additionalUnits">Additional Units:</label>
+                    <input type="number" id="additionalUnits" value="0" min="0" step="0.25" placeholder="0.0">
+                </div>
+            </div>
+
+            <!-- FTE Section -->
+            <div class="fte-section">
+                <h2>FTE (Full Time Equivalent)</h2>
+                <div class="input-group">
+                    <label for="fte">FTE:</label>
+                    <select id="fte">
+                        <option value="10">10/10 (Full Time)</option>
+                        <option value="9">9/10</option>
+                        <option value="8">8/10</option>
+                        <option value="7">7/10</option>
+                        <option value="6">6/10</option>
+                        <option value="5">5/10</option>
+                        <option value="4">4/10</option>
+                        <option value="3">3/10</option>
+                        <option value="2">2/10</option>
+                        <option value="1">1/10</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Units Needed Section -->
+            <div class="units-needed">
+                <h2>Units Needed to Work</h2>
+                <div class="input-group">
+                    <label for="unitsNeeded">Units Needed:</label>
+                    <input type="number" id="unitsNeeded" value="0" min="0" step="0.25" placeholder="0.0">
+                    <small>This will be calculated automatically based on FTE and weekdays</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results">
+            <h2>Calculation Results</h2>
+            <div class="results-grid">
+                <div class="result-item">
+                    <span class="result-label">Total Shift Units:</span>
+                    <span class="result-value" id="totalShiftUnits">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Additional Units:</span>
+                    <span class="result-value" id="totalAdditionalUnits">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Total Units Worked:</span>
+                    <span class="result-value" id="totalUnitsWorked">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Units Needed for FTE:</span>
+                    <span class="result-value" id="unitsNeededForFTE">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Balance:</span>
+                    <span class="result-value" id="balance">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
