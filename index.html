@@ -113,11 +113,11 @@
                     </div>
                 </div>
                 
-                <!-- 4:30pm Shift -->
+                <!-- 4pm Shift -->
                 <div class="shift-row">
                     <div class="shift-info">
-                        <span class="shift-label">4:30pm</span>
-                        <span class="shift-units">(2.25 units)</span>
+                        <span class="shift-label">4pm</span>
+                        <span class="shift-units">(2.38 units)</span>
                     </div>
                     <div class="counter">
                         <button class="counter-btn" onclick="decrementShift('shift430pm')">-</button>
@@ -147,6 +147,14 @@
                 <div class="input-group">
                     <label for="additionalUnits">Additional Units:</label>
                     <input type="number" id="additionalUnits" value="0" min="0" step="0.25" placeholder="0.0">
+                </div>
+                
+                <div class="meeting-checkbox">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="monthlyMeeting" onchange="updateCalculations()">
+                        <span class="checkmark"></span>
+                        Attended Monthly Meeting (1 unit)
+                    </label>
                 </div>
             </div>
 

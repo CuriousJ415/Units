@@ -9,7 +9,7 @@ const SHIFT_UNITS = {
     shift10am: 3.38,
     shiftFront: 2.38,
     shift1pm: 2.88,
-    shift430pm: 2.25,
+    shift430pm: 2.38,
     shift9pm: 2.25
 };
 
@@ -132,8 +132,11 @@ function updateCalculations() {
     // Get additional units
     const additionalUnits = parseFloat(document.getElementById('additionalUnits').value) || 0;
     
+    // Get monthly meeting units (1 unit if checked)
+    const monthlyMeetingUnits = document.getElementById('monthlyMeeting').checked ? 1 : 0;
+    
     // Calculate total units worked
-    const totalUnitsWorked = totalShiftUnits + additionalUnits;
+    const totalUnitsWorked = totalShiftUnits + additionalUnits + monthlyMeetingUnits;
     
     // Get units needed for FTE
     const unitsNeeded = parseFloat(document.getElementById('unitsNeeded').value) || 0;
@@ -143,7 +146,7 @@ function updateCalculations() {
     
     // Update display
     document.getElementById('totalShiftUnits').textContent = totalShiftUnits.toFixed(2);
-    document.getElementById('totalAdditionalUnits').textContent = additionalUnits.toFixed(2);
+    document.getElementById('totalAdditionalUnits').textContent = (additionalUnits + monthlyMeetingUnits).toFixed(2);
     document.getElementById('totalUnitsWorked').textContent = totalUnitsWorked.toFixed(2);
     document.getElementById('unitsNeededForFTE').textContent = unitsNeeded.toFixed(2);
     
@@ -165,6 +168,7 @@ function saveToLocalStorage() {
         year: currentYear,
         shifts: {},
         additionalUnits: document.getElementById('additionalUnits').value,
+        monthlyMeeting: document.getElementById('monthlyMeeting').checked,
         fte: document.getElementById('fte').value
     };
     
@@ -197,7 +201,8 @@ function loadFromLocalStorage() {
         }
         
         // Restore other values
-        document.getElementById('additionalUnits').value = data.additionalUnits;
+        document.getElementById('additionalUnits').value = data.additionalUnits || 0;
+        document.getElementById('monthlyMeeting').checked = data.monthlyMeeting || false;
         document.getElementById('fte').value = data.fte;
         
         // Recalculate
