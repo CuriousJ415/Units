@@ -216,3 +216,214 @@ setInterval(saveToLocalStorage, 30000);
 
 // Load saved data on page load
 window.addEventListener('load', loadFromLocalStorage);
+
+// ============================================
+// ONBOARDING WIZARD
+// ============================================
+
+const wizardSteps = [
+    {
+        target: 'header',
+        title: 'Welcome to Unit Counter!',
+        description: 'This tool helps you calculate your monthly work units based on shifts and your FTE (Full Time Equivalent). Let\'s take a quick tour to show you how it works.',
+        position: 'bottom'
+    },
+    {
+        target: '.date-selector',
+        title: 'Select Your Month',
+        description: 'Start by selecting the month and year you want to track. Click "Calculate Weekdays" to see how many weekdays are in that month. This determines your required units.',
+        position: 'bottom'
+    },
+    {
+        target: '.weekday-info',
+        title: 'Weekday Information',
+        description: 'This shows the number of weekdays in your selected month and the units needed for a full-time (10/10 FTE) position. Full-time requires 2 units per weekday.',
+        position: 'bottom'
+    },
+    {
+        target: '.shifts-section',
+        title: 'Track Your Shifts',
+        description: 'Use the + and - buttons to record each shift you work. Each shift type has a different unit value based on its duration. For example, the 10am shift is worth 3.38 units.',
+        position: 'right'
+    },
+    {
+        target: '.additional-units',
+        title: 'Additional Units',
+        description: 'Add any partial shifts or special units here (like AD, SE, PHP, EL, VAC). You can also check the box if you attended the monthly meeting to add 1 unit.',
+        position: 'right'
+    },
+    {
+        target: '.fte-section',
+        title: 'Set Your FTE',
+        description: 'Select your FTE (Full Time Equivalent). If you work full-time, keep it at 10/10. Part-time positions would be lower (e.g., 5/10 for half-time).',
+        position: 'right'
+    },
+    {
+        target: '.results',
+        title: 'View Your Results',
+        description: 'The results section shows your total units worked and compares it to what you need. The Balance shows if you\'re over (green) or under (red) your required units. You\'re all set!',
+        position: 'top'
+    }
+];
+
+let currentWizardStep = 0;
+
+function initWizard() {
+    const wizardOverlay = document.getElementById('wizardOverlay');
+    const startWizardBtn = document.getElementById('startWizard');
+    const wizardNext = document.getElementById('wizardNext');
+    const wizardPrev = document.getElementById('wizardPrev');
+    const wizardSkip = document.getElementById('wizardSkip');
+
+    // Check if user has seen wizard before
+    const hasSeenWizard = localStorage.getItem('hasSeenWizard');
+
+    // Auto-start wizard for first-time users
+    if (!hasSeenWizard) {
+        setTimeout(() => {
+            startWizard();
+        }, 500);
+    }
+
+    // Event listeners
+    startWizardBtn.addEventListener('click', startWizard);
+    wizardNext.addEventListener('click', nextWizardStep);
+    wizardPrev.addEventListener('click', prevWizardStep);
+    wizardSkip.addEventListener('click', endWizard);
+
+    // Close wizard when clicking outside tooltip
+    wizardOverlay.addEventListener('click', function(e) {
+        if (e.target === wizardOverlay) {
+            endWizard();
+        }
+    });
+}
+
+function startWizard() {
+    currentWizardStep = 0;
+    document.getElementById('wizardOverlay').classList.remove('hidden');
+    showWizardStep(currentWizardStep);
+}
+
+function endWizard() {
+    document.getElementById('wizardOverlay').classList.add('hidden');
+    localStorage.setItem('hasSeenWizard', 'true');
+}
+
+function nextWizardStep() {
+    if (currentWizardStep < wizardSteps.length - 1) {
+        currentWizardStep++;
+        showWizardStep(currentWizardStep);
+    } else {
+        endWizard();
+    }
+}
+
+function prevWizardStep() {
+    if (currentWizardStep > 0) {
+        currentWizardStep--;
+        showWizardStep(currentWizardStep);
+    }
+}
+
+function showWizardStep(stepIndex) {
+    const step = wizardSteps[stepIndex];
+    const targetElement = document.querySelector(step.target);
+
+    if (!targetElement) return;
+
+    // Update step indicator
+    document.querySelector('.wizard-current-step').textContent = stepIndex + 1;
+    document.querySelector('.wizard-total-steps').textContent = wizardSteps.length;
+
+    // Update content
+    document.querySelector('.wizard-title').textContent = step.title;
+    document.querySelector('.wizard-description').textContent = step.description;
+
+    // Update button text for last step
+    const nextBtn = document.getElementById('wizardNext');
+    if (stepIndex === wizardSteps.length - 1) {
+        nextBtn.textContent = 'Finish';
+    } else {
+        nextBtn.textContent = 'Next';
+    }
+
+    // Enable/disable prev button
+    const prevBtn = document.getElementById('wizardPrev');
+    prevBtn.disabled = stepIndex === 0;
+
+    // Position spotlight
+    positionSpotlight(targetElement);
+
+    // Position tooltip
+    positionTooltip(targetElement, step.position);
+
+    // Scroll target into view
+    targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function positionSpotlight(element) {
+    const spotlight = document.querySelector('.wizard-spotlight');
+    const rect = element.getBoundingClientRect();
+    const padding = 10;
+
+    spotlight.style.top = `${rect.top - padding + window.scrollY}px`;
+    spotlight.style.left = `${rect.left - padding}px`;
+    spotlight.style.width = `${rect.width + padding * 2}px`;
+    spotlight.style.height = `${rect.height + padding * 2}px`;
+}
+
+function positionTooltip(element, position) {
+    const tooltip = document.querySelector('.wizard-tooltip');
+    const rect = element.getBoundingClientRect();
+    const tooltipRect = tooltip.getBoundingClientRect();
+    const padding = 20;
+
+    let top, left;
+
+    switch (position) {
+        case 'bottom':
+            top = rect.bottom + padding + window.scrollY;
+            left = rect.left + (rect.width / 2) - (tooltipRect.width / 2);
+            break;
+        case 'top':
+            top = rect.top - tooltipRect.height - padding + window.scrollY;
+            left = rect.left + (rect.width / 2) - (tooltipRect.width / 2);
+            break;
+        case 'right':
+            top = rect.top + (rect.height / 2) - (tooltipRect.height / 2) + window.scrollY;
+            left = rect.right + padding;
+            break;
+        case 'left':
+            top = rect.top + (rect.height / 2) - (tooltipRect.height / 2) + window.scrollY;
+            left = rect.left - tooltipRect.width - padding;
+            break;
+        default:
+            top = rect.bottom + padding + window.scrollY;
+            left = rect.left;
+    }
+
+    // Ensure tooltip stays within viewport
+    const maxLeft = window.innerWidth - tooltipRect.width - 20;
+    const maxTop = window.innerHeight - tooltipRect.height - 20;
+
+    left = Math.max(20, Math.min(left, maxLeft));
+    top = Math.max(20, Math.min(top, maxTop));
+
+    tooltip.style.top = `${top}px`;
+    tooltip.style.left = `${left}px`;
+}
+
+// Handle window resize
+let resizeTimer;
+window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+        if (!document.getElementById('wizardOverlay').classList.contains('hidden')) {
+            showWizardStep(currentWizardStep);
+        }
+    }, 250);
+});
+
+// Initialize wizard when DOM is ready
+document.addEventListener('DOMContentLoaded', initWizard);

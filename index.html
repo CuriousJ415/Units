@@ -7,10 +7,32 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <!-- Onboarding Wizard -->
+    <div id="wizardOverlay" class="wizard-overlay hidden">
+        <div class="wizard-spotlight"></div>
+        <div class="wizard-tooltip">
+            <div class="wizard-content">
+                <div class="wizard-step-indicator">
+                    <span class="wizard-current-step">1</span> / <span class="wizard-total-steps">7</span>
+                </div>
+                <h3 class="wizard-title"></h3>
+                <p class="wizard-description"></p>
+                <div class="wizard-buttons">
+                    <button id="wizardSkip" class="wizard-btn wizard-btn-skip">Skip Tour</button>
+                    <div class="wizard-nav">
+                        <button id="wizardPrev" class="wizard-btn wizard-btn-secondary">Previous</button>
+                        <button id="wizardNext" class="wizard-btn wizard-btn-primary">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="container">
         <header>
             <h1>Unit Counter</h1>
             <p>Calculate your monthly work units based on shifts and FTE</p>
+            <button id="startWizard" class="help-btn" title="Start Tutorial">?</button>
         </header>
 
         <!-- Month/Year Selector -->
